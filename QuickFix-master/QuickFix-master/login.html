@@ -1,0 +1,752 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<!--
+    QuickFix - Login Page (login.html)
+    Web Technology Lab - B.Tech Sem 2
+    Author: Aditya
+
+    HTML structure:
+      - topbar (logo + back button)
+      - main card (login / signup forms)
+      - script (JavaScript for form handling + notifications)
+-->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — QuickFix</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #18181B;
+            --primary-dark: #000000;
+            --accent: #D4AF37;
+            --dark: #FDF6E3;
+            --glass-border: rgba(24, 24, 27, 0.12);
+            --text: #18181B;
+            --text-muted: #8C7B4D;
+            --success: #18181B;
+            --error: #18181B;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #18181B 0%, #000000 50%, #D4AF37 100%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .bg-shapes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            animation: float 10s ease-in-out infinite;
+        }
+
+        .s1 {
+            width: 500px;
+            height: 500px;
+            background: #D4AF37;
+            top: -100px;
+            left: -100px;
+        }
+
+        .s2 {
+            width: 400px;
+            height: 400px;
+            background: #D4AF37;
+            bottom: -100px;
+            right: -100px;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .topbar {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 40px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 800;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: #D4AF37;
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .back-btn:hover {
+            color: #fff;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .auth-card {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(24, 24, 27, 0.1);
+            border-radius: 24px;
+            padding: 45px 50px;
+            width: 100%;
+            max-width: 460px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 30px 80px rgba(24, 24, 27, 0.2);
+            animation: slideIn 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .auth-icon {
+            width: 65px;
+            height: 65px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 25px rgba(24, 24, 27, 0.3);
+        }
+
+        .auth-card h1 {
+            font-size: 28px;
+            font-weight: 800;
+            color: #18181B;
+            margin-bottom: 6px;
+        }
+
+        .auth-card .sub {
+            color: #8C7B4D;
+            font-size: 15px;
+            margin-bottom: 30px;
+        }
+
+        .tabs {
+            display: flex;
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 28px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            color: #8C7B4D;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 9px;
+            transition: all 0.3s;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(24, 24, 27, 0.35);
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #8C7B4D;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-wrap i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #D4AF37;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 16px 14px 44px;
+            background: #FDF6E3;
+            border: 1.5px solid #D4AF37;
+            border-radius: 12px;
+            color: #18181B;
+            font-size: 15px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.15);
+        }
+
+        .form-group input::placeholder {
+            color: #D4AF37;
+        }
+
+        .toggle-pw {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #D4AF37;
+            cursor: pointer;
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+
+        .toggle-pw:hover {
+            color: #18181B;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: all 0.3s;
+            box-shadow: 0 4px 20px rgba(24, 24, 27, 0.35);
+            margin-top: 6px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(24, 24, 27, 0.5);
+        }
+
+        .msg {
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 18px;
+            display: none;
+        }
+
+        .msg.success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: var(--success);
+            display: block;
+        }
+
+        .msg.error {
+            background: rgba(244, 63, 94, 0.1);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            color: var(--error);
+            display: block;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #D4AF37;
+        }
+
+        .divider span {
+            color: #D4AF37;
+            font-size: 13px;
+        }
+
+        .hidden { display: none; }
+
+        @media (max-width: 500px) {
+            .auth-card { padding: 30px 25px; }
+            .topbar { padding: 15px 20px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bg-shapes">
+        <div class="shape s1"></div>
+        <div class="shape s2"></div>
+    </div>
+
+    <div class="topbar">
+        <a href="a.html" class="logo">⚡ Quick<span>Fix</span></a>
+        <a href="a.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Home</a>
+    </div>
+
+    <main>
+        <div class="auth-card">
+            <div class="auth-icon">🔐</div>
+            <h1>Welcome Back!</h1>
+            <p class="sub">Login or create a new account</p>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('login')">Login</button>
+                <button class="tab-btn" onclick="switchTab('signup')">Sign Up</button>
+            </div>
+
+            <div id="msgBox" class="msg"></div>
+
+            <!-- login form -->
+            <div id="loginForm">
+                <div class="form-group">
+                    <label>Email / Phone</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-envelope"></i>
+                        <input type="text" id="loginId" placeholder="Your email or phone number">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="loginPw" placeholder="••••••••">
+                        <i class="fas fa-eye toggle-pw" onclick="togglePw('loginPw', this)"></i>
+                    </div>
+                </div>
+                <button class="btn-submit" onclick="doLogin()">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+                <div class="divider"><span>or</span></div>
+                <p style="text-align:center;color:var(--text-muted);font-size:14px">
+                    Don't have an account?
+                    <a href="#" onclick="switchTab('signup');return false;"
+                        style="color:var(--primary);font-weight:600">Sign Up here</a>
+                </p>
+            </div>
+
+            <!-- signup form -->
+            <div id="signupForm" class="hidden">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="regName" placeholder="e.g. Rahul Sharma">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="regEmail" placeholder="your@email.com">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-phone"></i>
+                        <input type="tel" id="regPhone" placeholder="+91 99999 99999">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="regPw" placeholder="Create a strong password">
+                        <i class="fas fa-eye toggle-pw" onclick="togglePw('regPw', this)"></i>
+                    </div>
+                </div>
+                <button class="btn-submit" onclick="doSignup()">
+                    <i class="fas fa-user-plus"></i> Create Account
+                </button>
+            </div>
+        </div>
+    </main>
+
+
+
+    <script>
+        /*
+         * Login page JavaScript - handles:
+         * - Tab switching between Login and Sign Up
+         * - Form validation and submission
+         * - API calls to server (falls back to localStorage when offline)
+         * - SMS and WhatsApp notifications on login/signup
+         */
+
+        // API base URL setup
+        var API = (window.location.protocol === 'file:')
+            ? 'http://localhost:3000/api'
+            : window.location.origin + '/api';
+
+        // switch between Login and Sign Up tabs
+        function switchTab(tab) {
+            clearMsg();
+            var loginForm = document.getElementById('loginForm');
+            var signupForm = document.getElementById('signupForm');
+            var tabs = document.querySelectorAll('.tab-btn');
+
+            if (tab === 'login') {
+                loginForm.style.display = 'block';
+                signupForm.style.display = 'none';
+                tabs[0].classList.add('active');
+                tabs[1].classList.remove('active');
+            } else {
+                loginForm.style.display = 'none';
+                signupForm.style.display = 'block';
+                tabs[1].classList.add('active');
+                tabs[0].classList.remove('active');
+            }
+        }
+
+        // toggle password visibility (eye icon)
+        function togglePw(inputId, icon) {
+            var input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+        // show success or error message in the message box
+        function showMsg(msg, type) {
+            var box = document.getElementById('msgBox');
+            box.textContent = msg;
+            box.className = 'msg ' + type;
+        }
+
+        function clearMsg() {
+            var box = document.getElementById('msgBox');
+            box.textContent = '';
+            box.className = 'msg';
+        }
+
+        // localStorage helpers - used when server is offline
+        function getStoredUsers() {
+            return JSON.parse(localStorage.getItem('qf_users') || '[]');
+        }
+
+        function saveStoredUsers(users) {
+            localStorage.setItem('qf_users', JSON.stringify(users));
+        }
+
+        // log user activity (login/register timestamps)
+        function logActivity(user, action) {
+            var logs = JSON.parse(localStorage.getItem('qf_loginLogs') || '[]');
+            logs.push({
+                name: user.name,
+                email: user.email,
+                phone: user.phone,
+                action: action,
+                time: new Date().toLocaleString(),
+                timestamp: Date.now()
+            });
+            localStorage.setItem('qf_loginLogs', JSON.stringify(logs));
+        }
+
+
+        /* ===== SMS NOTIFICATION =====
+         * Opens the phone's default messaging app with a pre-filled
+         * professional message. Uses the sms: URL scheme.
+         * Note: For bulk SMS you'd need a paid API (Twilio, MSG91 etc.)
+         * This free method just opens the native SMS app. */
+        function sendSmsNotification(user, action) {
+            // clean up phone number - remove spaces and special chars
+            var phone = (user.phone || '').replace(/[\s\-\(\)]/g, '');
+            if (!phone || phone === 'N/A') return;
+
+            // add +91 prefix for Indian numbers if not present
+            if (phone.length === 10 && !phone.startsWith('+')) {
+                phone = '+91' + phone;
+            }
+
+            // professional welcome message - same for login and signup
+            var msg = 'Dear ' + user.name + ', '
+                + 'welcome to QuickFix. '
+                + 'You have successfully logged in. '
+                + 'We are glad to have you with us. '
+                + 'Explore our services and enjoy a smooth experience. '
+                + '– Team QuickFix';
+
+            // open native SMS app with pre-filled message
+            var smsUrl = 'sms:' + phone + '?body=' + encodeURIComponent(msg);
+            window.open(smsUrl, '_blank');
+            console.log('SMS notification sent to: ' + phone);
+        }
+
+        /* ===== WHATSAPP NOTIFICATION =====
+         * Opens WhatsApp (web or app) with a pre-filled message
+         * using the wa.me link format. Phone number needs country
+         * code without the + sign. */
+        function sendWhatsAppMsg(user, action) {
+            var phone = (user.phone || '').replace(/[\s\-\(\)]/g, '');
+            if (!phone || phone === 'N/A') return;
+
+            // remove + sign (wa.me needs country code without +)
+            if (phone.startsWith('+')) {
+                phone = phone.substring(1);
+            }
+
+            // add India country code if just 10 digits
+            if (phone.length === 10) {
+                phone = '91' + phone;
+            }
+
+            // professional welcome message
+            var msg = '✨ *QuickFix*\n'
+                + '━━━━━━━━━━━━━━━━━━━━\n\n'
+                + 'Dear *' + user.name + '*,\n\n'
+                + 'Welcome to *QuickFix*. You have successfully logged in. '
+                + 'We are glad to have you with us. 🎉\n\n'
+                + 'Explore our services and enjoy a smooth experience.\n\n'
+                + '🔧 Plumber\n'
+                + '⚡ Electrician\n'
+                + '🪚 Carpenter\n'
+                + '❄️ AC Technician\n'
+                + '🎨 Painter\n'
+                + '🧹 Cleaner\n'
+                + '🔩 Mechanic\n\n'
+                + '━━━━━━━━━━━━━━━━━━━━\n'
+                + '– *Team QuickFix* 🏠\n'
+                + '🌐 www.quickfix.in';
+
+            // open WhatsApp with pre-filled message
+            var waUrl = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(msg);
+            window.open(waUrl, '_blank');
+            console.log('WhatsApp notification sent to: ' + phone);
+        }
+
+        // called after successful login or signup
+        // saves user data, then redirects to homepage
+        function loginSuccess(user, token, action) {
+            if (token) localStorage.setItem('qf_token', token);
+
+            localStorage.setItem('qf_currentUser', JSON.stringify(user));
+            localStorage.setItem('qf_justLoggedIn', 'true');
+
+            // redirect to homepage immediately after showing success message
+            setTimeout(function () {
+                window.location.href = 'a.html';
+            }, 800);
+        }
+
+        // Login button handler
+        // tries server first, falls back to localStorage if offline
+        async function doLogin() {
+            var emailOrPhone = document.getElementById('loginId').value.trim();
+            var password = document.getElementById('loginPw').value;
+
+            // both fields are required
+            if (!emailOrPhone || !password) {
+                showMsg('⚠️ Email/Phone and Password are required', 'error');
+                return;
+            }
+
+            showMsg('⏳ Verifying...', 'success');
+
+            try {
+                // try server login
+                var res = await fetch(API + '/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        emailOrPhone: emailOrPhone,
+                        password: password
+                    })
+                });
+                var data = await res.json();
+
+                if (!data.success) {
+                    showMsg('❌ ' + data.message, 'error');
+                    return;
+                }
+
+                showMsg('✅ ' + data.message, 'success');
+                loginSuccess(data.user, data.token, 'login');
+
+            } catch (e) {
+                // server offline - check localStorage
+                var users = getStoredUsers();
+                var match = null;
+
+                // find matching user
+                for (var i = 0; i < users.length; i++) {
+                    if ((users[i].email === emailOrPhone || users[i].phone === emailOrPhone)
+                        && users[i].password === password) {
+                        match = users[i];
+                        break;
+                    }
+                }
+
+                if (!match) {
+                    showMsg('❌ Invalid credentials. Please try again.', 'error');
+                    return;
+                }
+
+                logActivity(match, 'Login');
+                showMsg('✅ Login successful! Welcome back, ' + match.name, 'success');
+                loginSuccess(match, null, 'login');
+            }
+        }
+
+        // Sign Up button handler
+        // tries server first, falls back to localStorage if offline
+        async function doSignup() {
+            var name = document.getElementById('regName').value.trim();
+            var email = document.getElementById('regEmail').value.trim();
+            var phone = document.getElementById('regPhone').value.trim();
+            var password = document.getElementById('regPw').value;
+
+            // name, email and password are required
+            if (!name || !email || !password) {
+                showMsg('⚠️ Name, Email and Password are required', 'error');
+                return;
+            }
+
+            // password must be at least 6 characters
+            if (password.length < 6) {
+                showMsg('⚠️ Password must be at least 6 characters', 'error');
+                return;
+            }
+
+            showMsg('⏳ Creating account...', 'success');
+
+            try {
+                // register on server
+                var res = await fetch(API + '/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: name,
+                        email: email,
+                        phone: phone,
+                        password: password
+                    })
+                });
+                var data = await res.json();
+
+                if (!data.success) {
+                    showMsg('❌ ' + data.message, 'error');
+                    return;
+                }
+
+                showMsg('🎉 ' + data.message, 'success');
+                loginSuccess(data.user, data.token, 'signup');
+
+            } catch (e) {
+                // server offline - save to localStorage
+                var users = getStoredUsers();
+
+                // check if email already registered
+                var alreadyExists = false;
+                for (var i = 0; i < users.length; i++) {
+                    if (users[i].email === email) {
+                        alreadyExists = true;
+                        break;
+                    }
+                }
+                if (alreadyExists) {
+                    showMsg('❌ This email is already registered', 'error');
+                    return;
+                }
+
+                // create new user object
+                var newUser = {
+                    id: Date.now(),
+                    name: name,
+                    email: email,
+                    phone: phone || 'N/A',
+                    password: password,
+                    joinedAt: new Date().toLocaleString()
+                };
+
+                users.push(newUser);
+                saveStoredUsers(users);
+                logActivity(newUser, 'Registered');
+                showMsg('🎉 Account created! Welcome ' + name + '!', 'success');
+                loginSuccess(newUser, null, 'signup');
+            }
+        }
+    </script>
+
+</body>
+
+</html>
+
+
+
+
